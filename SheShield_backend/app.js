@@ -14,6 +14,7 @@ const User = require("./models/user");
 const Safehouse = require("./models/safehouse");
 const Report = require("./models/report");
 const Evidence = require("./models/evidence");
+const Resource = require("./models/resource");
 
 // Our helper modules
 const { cloudinary, profileStorage, evidenceStorage } = require("./cloudConfig");
@@ -312,7 +313,82 @@ app.post("/reports", async (req, res) => {
   }
 });
 
-// == SOS ALERT ROUTE (PROTECTED) ==
+// ... (all previous code is the same until the /reports route)
+
+// == CHATBOT ROUTE (MOCK AI) ==
+app.post("/chatbot", authMiddleware, async (req, res) => {
+    try {
+        const { message } = req.body;
+        if (!message) {
+            return res.status(400).json({ message: "A message is required." });
+        }
+
+        let botResponse = "I'm here to help. How are you feeling right now? You can ask me about safety tips, legal rights, or finding support.";
+
+        // Simple keyword-based logic for the hackathon demo
+        const lowerCaseMessage = message.toLowerCase();
+        if (lowerCaseMessage.includes("help") || lowerCaseMessage.includes("scared")) {
+            botResponse = "I understand you're feeling scared. Please know you're not alone. The first priority is your safety. Are you in a safe place right now?";
+        } else if (lowerCaseMessage.includes("report") || lowerCaseMessage.includes("police")) {
+            botResponse = "If you're considering reporting an incident, I can guide you. You can use our Anonymous Reporting feature, or I can help you find the nearest police station with a women's help desk in the Safe Places section.";
+        } else if (lowerCaseMessage.includes("legal") || lowerCaseMessage.includes("rights")) {
+            botResponse = "Understanding your legal rights is a powerful step. The Support Hub has a list of free legal aid services that specialize in women's rights. They can provide expert advice.";
+        } else if (lowerCaseMessage.includes("counseling") || lowerCaseMessage.includes("talk")) {
+            botResponse = "It's brave to seek support. The Counseling section in the Support Hub lists verified therapists and support groups who can help you process what you're going through.";
+        }
+
+        res.status(200).json({ response: botResponse });
+
+    } catch (error) {
+        console.error("CHATBOT ERROR:", error);
+        res.status(500).json({ message: "Server error in SheBot." });
+    }
+});
+
+app.get("/safety-ratings", async (req, res) => {
+    try {
+        // Find all ratings and use .populate() to include the name of the user who submitted it.
+        // We select only the 'name' to avoid sending the user's private info like email.
+        const ratings = await SafetyRating.find({}).populate('user', 'name'); 
+        res.status(200).json(ratings);
+    } catch (error) {
+        console.error("GET RATINGS ERROR:", error);
+        res.status(500).json({ message: "Server error fetching safety ratings." });
+    }
+});
+
+app.post("/safety-ratings", authMiddleware, async (req, res) => {
+    try {
+        const { locationName, rating, comment, coordinates } = req.body;
+
+        // Backend validation to ensure the most important data is present.
+        if (!locationName || !rating || !coordinates || !coordinates.lat || !coordinates.lng) {
+            return res.status(400).json({ message: "Location name, rating, and coordinates are required." });
+        }
+
+        const newRating = new SafetyRating({
+            user: req.user.id, // The user ID comes from the authMiddleware token
+            locationName,
+            rating,
+            comment,
+            location: {
+                type: "Point",
+                // Storing coordinates in [longitude, latitude] format as required by GeoJSON
+                coordinates: [coordinates.lng, coordinates.lat] 
+            }
+        });
+
+        await newRating.save();
+        res.status(201).json({ message: "Safety rating submitted successfully!", rating: newRating });
+
+    } catch (error) {
+        console.error("SUBMIT RATING ERROR:", error);
+        res.status(500).json({ message: "Server error submitting safety rating." });
+    }
+});
+
+
+
 app.post("/sos", authMiddleware, async (req, res) => {
     try {
         const { lat, lon } = req.body;
@@ -347,6 +423,7 @@ app.get("/resources", async (req, res) => {
         const allResources = await Resource.find({});
         res.status(200).json(allResources);
     } catch (error) {
+      console.error("GET RESOURCES ERROR:", error);
         res.status(500).json({ message: "Server error fetching resources." });
     }
 });

@@ -14,7 +14,7 @@ const resourceSchema = new mongoose.Schema({
     specialties: [String],
     services: [String],
     rating: { type: Number },
-    is247: { type: Boolean, default: false },
+    available24x7: { type: Boolean, default: false },
     consultationFee: { type: String },
     sessionFee: { type: String },
     languages: [String]

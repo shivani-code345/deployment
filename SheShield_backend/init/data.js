@@ -1,35 +1,77 @@
+// This file contains the sample data for the "Safe Places" feature.
+// This upgraded data structure now perfectly matches the new fields in your safehouse.js model.
+
 const sampleSafehouses = [
   {
-    name: "Blijf Groep - Oranje Huis Amsterdam",
-    address: "Eerste Helmersstraat 104, 1054 EG Amsterdam, Netherlands",
+    name: "Central Police Station (Women's Desk)",
+    type: "police",
+    address: "123 Police Station Road, Central District, Indore",
+    contact: { phone: "100" },
+    services: ["Emergency Response", "Women Help Desk", "Crime Reporting"],
     location: {
       type: "Point",
-      coordinates: [4.8722, 52.3600],
+      coordinates: [75.8544, 22.7199] // [longitude, latitude]
     },
-    contact: "+31 88 234 2450",
-    services: ["Shelter", "Counselling", "Legal Aid", "Emergency Housing"],
+    rating: 4.6,
+    isOpen24x7: true,
+    verified: true
   },
   {
-    name: "Moviera - Vrouwenopvang Utrecht",
-    address: "Arthur van Schendelstraat 600, 3511 MJ Utrecht, Netherlands",
+    name: "M.Y. Hospital (One Stop Centre)",
+    type: "hospital",
+    address: "456 Health Street, Medical District, Indore",
+    contact: { phone: "+91-731-2527272" },
+    services: ["Emergency Care", "Trauma Unit", "Women's Health"],
     location: {
       type: "Point",
-      coordinates: [5.1200, 52.0850],
+      coordinates: [75.8643, 22.7177] // [longitude, latitude]
     },
-    contact: "+31 30 276 7474",
-    services: ["Shelter", "Psychological Support", "Rehabilitation"],
+    rating: 4.8,
+    isOpen24x7: true,
+    verified: true
   },
   {
-    name: "Arosa Vrouwenopvang Rotterdam",
-    address: "Mathenesserlaan 251, 3021 HD Rotterdam, Netherlands",
+    name: "Aasra Women's Shelter",
+    type: "shelter",
+    address: "789 Sanctuary Avenue, Safe Zone, Indore",
+    contact: { phone: "+91-9876543210" },
+    services: ["Temporary Housing", "Counseling", "Legal Aid"],
     location: {
       type: "Point",
-      coordinates: [4.4567, 51.9125],
+      coordinates: [75.8937, 22.7533] // [longitude, latitude]
     },
-    contact: "+31 10 820 0840",
-    services: ["Shelter", "Legal Aid", "Counselling"],
+    rating: 4.9,
+    isOpen24x7: true,
+    verified: true
   },
+  {
+    name: "Hope Foundation Safe House",
+    type: "safe_house",
+    address: "321 Protection Street, Residential Area, Indore",
+    contact: { phone: "+91-9123456789" },
+    services: ["Safe Accommodation", "Child Care", "Skills Training"],
+    location: {
+      type: "Point",
+      coordinates: [75.8577, 22.7196] // [longitude, latitude]
+    },
+    rating: 4.7,
+    isOpen24x7: false,
+    verified: true
+  },
+  {
+    name: "AASHRAY - NGO for Women",
+    type: "ngo",
+    address: "654 Justice Lane, NGO Quarter, Indore",
+    contact: { phone: "+91-982-6022345" },
+    services: ["Legal Support", "Advocacy", "Awareness Programs"],
+    location: {
+      type: "Point",
+      coordinates: [75.8823, 22.7203] // [longitude, latitude]
+    },
+    rating: 4.5,
+    isOpen24x7: false,
+    verified: true
+  }
 ];
 
-// We export the data so it can be imported and used by our initialization script
-module.exports = { sampleSafehouses };
+module.exports = sampleSafehouses;
